@@ -155,6 +155,13 @@ public class EulerPaths {
         System.out.println();
     }
 
+
+    public void displayGraph() {
+
+        //TODO: Add some visual graph representation.
+        // USING JGRAPHX and JGRAPHT imports.
+    }
+
     public static void main(String[] args) {
 
         EulerPaths bridgesOfKonigsberg = new EulerPaths();
@@ -178,9 +185,56 @@ public class EulerPaths {
         // middle bridge
         bridgesOfKonigsberg.g.addEdge("West", "East");
 
+        // Find Euler path
         bridgesOfKonigsberg.FindSolution();
         
 
-    
+        //
+        //Test a solvable graph
+        //
+
+        System.out.println("\n--- Testing Solvable Graph ---");
+
+        EulerPaths testGraph = new EulerPaths();
+
+        // Add vertices
+        testGraph.g.addVertex("A");
+        testGraph.g.addVertex("B");
+        testGraph.g.addVertex("C");
+        testGraph.g.addVertex("D");
+        testGraph.g.addVertex("E");
+
+        // Add edges
+        testGraph.g.addEdge("A", "B");
+        testGraph.g.addEdge("B", "C");
+        testGraph.g.addEdge("C", "D");
+        testGraph.g.addEdge("D", "E");
+        testGraph.g.addEdge("E", "B");
+
+        // Find Euler path
+        testGraph.FindSolution();
+
+
+        //
+        //Test A Euler Circuit
+        //
+
+        System.out.println("\n--- Testing Euler Circuit ---");
+
+        EulerPaths circuitGraph = new EulerPaths();
+
+        // Add vertices
+        circuitGraph.g.addVertex("A");
+        circuitGraph.g.addVertex("B");
+        circuitGraph.g.addVertex("C");
+
+        // Add edges
+        circuitGraph.g.addEdge("A", "B");
+        circuitGraph.g.addEdge("B", "C");
+        circuitGraph.g.addEdge("C", "A");
+
+        // Find Euler circuit
+        circuitGraph.FindSolution();
+            
     }
 }
