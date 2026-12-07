@@ -1,8 +1,10 @@
 package assignments.graphs;
 
 import org.jgrapht.*;
-// TODO: Import other JgraphT files. It should look like this
 
+import org.jgrapht.graph.*;
+
+import org.jgrapht.Graphs;
 
 import java.io.*;
 
@@ -22,56 +24,163 @@ public class EulerPaths {
    
     public void FindSolution() {
 
-        // TODO
+        solved.clear();
 
         // Step 1, Check how many "odd" vertices exist. (and odd vertice is one with an odd numer of edges)
         int odd = 0;
+        String start = null;
 
         for (String v : g.vertexSet()) {
+
             int deg = g.degreeOf(v);
 
-            if (deg % 2 == 1) {
+            if (deg % 2 != 0) {
                 odd++;
             }
-        }
-        // step 2, check Euler path condition. (if "more than two" odd degree verticies exist, then this is unsolvable)
-        if (odd > 2) {
-            System.out.println("Graph is unsolvable");
-        }
-        // step 3, choose a starting vertex
-        // step 4, find the Euler path
-        // step 5, verify every path was used.
 
-        System.out.println("Euler path found");
+            if (deg > 0 && start == null) {
+                start = v;
+            }
+
+            if (deg % 2 != 0) {
+                start = v;
+            }
+        }
+
+        // step 2, check Euler path condition. (if "more than two" odd degree verticies exist, then this is unsolvable)
+        if (odd != 0 && odd != 2) {
+            System.out.println("Graph is unsolvable");
+            return;
+        }
+
+        // Empty graph
+        if (g.edgeSet().isEmpty()) {
+            System.out.println("No edges to traverse.");
+            return;
+        }
+
+
+        // step 3, check if start is connected
+        Set<String> used = new HashSet<>();
+        Queue<String> queue = new LinkedList<>();
+
+        queue.add(start);
+        used.add(start);
+
+        while (!queue.isEmpty()) {
+            String cursor = queue.poll();
+
+            for (DefaultEdge e : g.edgesOf(cursor)) {
+                String next = Graphs.getOppositeVertex(g, e, cursor);
+
+                if (!used.contains(next)) {
+                    used.add(next); 
+                    queue.add(next);
+                }
+            }
+        }
+
+        for (String v : g.vertexSet()) {
+            if (g.degree(v) > 0 && !used.contains(v)) {
+                System.out.println("Graph is unconnected");
+                return;
+            }
+        }
+
+        
+        // step 4, find the Euler path
+
+        Stack<String> stack = new Stack<>();
+        Set<DefaultEdge> usedE = new HashSet<>();
+
+        List<String> route = new ArrayList<>();
+
+        stack.push(start);
+
+        while (!stack.isEmpty()) {
+            String cursor = stack.peek();
+
+            DefaultEdge notCrossed = null;
+
+            for (DefaultEdge e : g.edgesOf(cursor)) {
+                if (!usedE.contains(e)) {
+                    notCrossed = e;
+
+                    break;
+                }
+            }
+
+            if (notCrossed != null) {
+
+                usedE.add(notCrossed);
+
+                String next = Graphs.getOppositeVertex(g, notCrossed, cursor);
+
+                stack.push(next);
+            }
+            else {
+                route.add(stack.pop());
+            }
+        }
+
+
+        // step 5, verify every edge was used.
+
+        if (usedE.size() != g.edgeSet().size()) {
+            System.out.println("Euler path not found.");
+            return;
+        }
+
+        Collections.reverse(route);
+        solved = route;
+
+        System.out.println("Euler path found!");
+        PrintGraph();
     }
 
     public void PrintGraph() {
+        // TODO: ?
 
-        // TODO: PRINT FOUND SOLUTIONS? OR FALSE?
+        System.out.println("Euler Path:");
+
+        for (int i = 0; i < solved.size(); i++) {
+
+            System.out.print(solved.get(i));
+
+            if (i < solved.size() - 1) {
+                System.out.print(" -> ");
+            }
+        }
+
+        System.out.println();
     }
 
     public static void main(String[] args) {
 
+        EulerPaths bridgesOfKonigsberg = new EulerPaths();
+
         // Initialize the Konigsberg bridge graph representation
-        g.addVertex(north);
-        g.addVertex(south);
-        g.addVertex(west);
-        g.addVertex(east);
+        bridgesOfKonigsberg.g.addVertex("North");
+        bridgesOfKonigsberg.g.addVertex("South");
+        bridgesOfKonigsberg.g.addVertex("West");
+        bridgesOfKonigsberg.g.addVertex("East");
 
         // Northern bridges
-        g.addEdge(west, north);
-        g.addEdge(west, north);
-        g.addEdge(east, north);
+        bridgesOfKonigsberg.g.addEdge("West", "North");
+        bridgesOfKonigsberg.g.addEdge("West", "North");
+        bridgesOfKonigsberg.g.addEdge("East", "North");
 
         // southern bridges
-        g.addEdge(west, south);
-        g.addEdge(west, south);
-        g.addEdge(east, south);
+        bridgesOfKonigsberg.g.addEdge("West", "South");
+        bridgesOfKonigsberg.g.addEdge("West", "South");
+        bridgesOfKonigsberg.g.addEdge("East", "South");
 
         // middle bridge
-        g.addEdge(west, east);
+        bridgesOfKonigsberg.g.addEdge("West", "East");
+
+        bridgesOfKonigsberg.FindSolution();
         
 
-        // TODO: Implement main method with calls to each method
+    
     }
 }
