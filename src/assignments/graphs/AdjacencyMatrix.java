@@ -1,4 +1,4 @@
-package graphs;
+package assignments.graphs;
 
 import java.util.Set;
 

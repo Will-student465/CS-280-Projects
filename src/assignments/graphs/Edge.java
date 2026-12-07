@@ -1,4 +1,4 @@
-package graphs;
+package assignments.graphs;
 
 public class Edge {
     public final int src;
