@@ -47,7 +47,7 @@ public class EulerPaths {
             }
         }
 
-        // step 2, check Euler path condition. (if "more than two" odd degree verticies exist, then this is unsolvable)
+        // step 2, check Euler path condition. (A euler path or circuit only exists if there is exactly 0 or 2 odd certicies)
         if (odd != 0 && odd != 2) {
             System.out.println("Graph is unsolvable");
             return;
@@ -81,7 +81,7 @@ public class EulerPaths {
         }
 
         for (String v : g.vertexSet()) {
-            if (g.degree(v) > 0 && !used.contains(v)) {
+            if (g.degreeOf(v) > 0 && !used.contains(v)) {
                 System.out.println("Graph is unconnected");
                 return;
             }
@@ -95,26 +95,36 @@ public class EulerPaths {
 
         List<String> route = new ArrayList<>();
 
+        // Added this to store unused edges for each vertex
+        Map<String, Deque<DefaultEdge>> unusedEdges = new HashMap<>();
+
+        for (String v : g.vertexSet()) {
+            unusedEdges.put(v, new ArrayDeque<>(g.edgesOf(v)));
+        }
+
         stack.push(start);
 
-        while (!stack.isEmpty()) {
+        while (!stack.isEmpty()){
+
             String cursor = stack.peek();
 
-            DefaultEdge notCrossed = null;
+            DefaultEdge unCrossed = null;
 
-            for (DefaultEdge e : g.edgesOf(cursor)) {
-                if (!usedE.contains(e)) {
-                    notCrossed = e;
+            Deque<DefaultEdge> edges = unusedEdges.get(cursor);
 
+            while (!edges.isEmpty()) {
+
+                DefaultEdge e = edges.removeFirst();
+
+                if (usedE.add(e)) {
+                    unCrossed = e;
                     break;
                 }
             }
 
-            if (notCrossed != null) {
+            if (unCrossed != null) {
 
-                usedE.add(notCrossed);
-
-                String next = Graphs.getOppositeVertex(g, notCrossed, cursor);
+                String next = Graphs.getOppositeVertex(g, unCrossed, cursor);
 
                 stack.push(next);
             }
@@ -173,7 +183,7 @@ public class EulerPaths {
         bridgesOfKonigsberg.g.addVertex("East");
 
         // Northern bridges
-        bridgesOfKonigsberg.g.addEdge("West", "North");
+        bridgesOfKonigsberg.g.addEdge("North", "West");
         bridgesOfKonigsberg.g.addEdge("West", "North");
         bridgesOfKonigsberg.g.addEdge("East", "North");
 

@@ -30,9 +30,7 @@ public class MonteCarloIntegration {
 
         System.out.println("Darts thrown: " + N);
         System.out.println("Bullseye hit probability: " + average);
-
-
-
+        
     }
 
 
